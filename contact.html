@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Support | PayAdvanceHub</title>
+    <link rel="icon" type="image/x-icon" href="assets/Logo.ico">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/toast.css">
+    <script src="js/config.js"></script>
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <style>
+        .contact-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .contact-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .contact-info-card {
+            background: var(--bg-gray-100);
+            padding: 2.5rem;
+            border-radius: var(--radius-lg);
+            height: fit-content;
+        }
+
+        .contact-method {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 2rem;
+        }
+
+        .contact-icon {
+            font-size: 1.5rem;
+            margin-right: 1rem;
+            margin-top: 0.25rem;
+        }
+
+        .contact-method h4 {
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .contact-method p {
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        /* Chat Interface Styles */
+        .chat-container {
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            height: 600px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .chat-avatar {
+            width: 50px;
+            height: 50px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #4f46e5;
+            font-size: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .chat-header-info h3 {
+            margin: 0;
+            font-size: 1.25rem;
+        }
+
+        .chat-header-info p {
+            margin: 0.25rem 0 0 0;
+            opacity: 0.9;
+            font-size: 0.875rem;
+        }
+
+        .chat-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 1rem;
+            border-radius: 1rem;
+            line-height: 1.5;
+        }
+
+        .message-bot {
+            background: var(--bg-gray-100);
+            align-self: flex-start;
+            border-bottom-left-radius: 0.25rem;
+        }
+
+        .message-user {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 0.25rem;
+        }
+
+        .message-time {
+            font-size: 0.75rem;
+            opacity: 0.7;
+            margin-top: 0.5rem;
+            text-align: right;
+        }
+
+        .message-bot .message-time {
+            text-align: left;
+        }
+
+        .chat-input-container {
+            padding: 1.5rem;
+            border-top: 1px solid var(--border-color);
+            background: white;
+        }
+
+        .chat-input-wrapper {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 0.875rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius);
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .chat-send-btn {
+            padding: 0.875rem 1.5rem;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .chat-send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+
+        .quick-questions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .quick-question {
+            background: white;
+            border: 1px solid var(--border-color);
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quick-question:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .working-hours {
+            background: #f0f9ff;
+            border-left: 4px solid #0ea5e9;
+            padding: 1rem;
+            border-radius: var(--radius);
+            margin-top: 2rem;
+        }
+
+        .working-hours h4 {
+            color: #0369a1;
+            margin-bottom: 0.5rem;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-header h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container navbar-container">
+            <a href="index.html" class="logo">
+                <img src="assets/Logo.png" alt="PayAdvanceHub Logo" class="logo-img">
+                <span>PayAdvanceHub</span>
+            </a>
+            
+            <button class="hamburger" aria-label="Toggle navigation">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="index.html#features" class="nav-link">Features</a>
+                <a href="index.html#how-it-works" class="nav-link">How It Works</a>
+                <a href="terms.html" class="nav-link">Terms</a>
+                <a href="contact.html" class="nav-link active">Support</a>
+                <div data-auth style="display: none;">
+                    <a href="dashboard.html" class="btn btn-primary btn-small">Dashboard</a>
+                </div>
+                <div data-guest>
+                    <a href="login.html" class="btn btn-outline btn-small">Login</a>
+                    <a href="signup.html" class="btn btn-primary btn-small">Join Waitlist</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Contact Support Section -->
+    <section class="contact-section">
+        <div class="container contact-container">
+            <div class="section-header">
+                <h2>Contact Support</h2>
+                <p style="max-width: 600px; margin: 0 auto; color: var(--text-secondary);">
+                    We're here to help you 24/7. Chat with Yara, our AI assistant, or use our other contact methods.
+                </p>
+            </div>
+
+            <div class="contact-grid">
+                <!-- Chat Interface -->
+                <div class="chat-section">
+                    <div class="chat-container">
+                        <div class="chat-header">
+                            <div class="chat-avatar">Y</div>
+                            <div class="chat-header-info">
+                                <h3>Yara AI Assistant</h3>
+                                <p>Your personal financial support assistant</p>
+                                <div class="chat-status">
+                                    <span class="status-indicator"></span>
+                                    <span>Online • 24/7 Support</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="chat-messages" id="chatMessages">
+                            <!-- Initial bot message -->
+                            <div class="message message-bot">
+                                <p>👋 Hello! I'm Yara, your PayAdvanceHub support assistant. I'm here to help you with:</p>
+                                <ul style="margin: 0.5rem 0 0 1.5rem; padding: 0;">
+                                    <li>Waitlist status inquiries</li>
+                                    <li>Account-related questions</li>
+                                    <li>Feature explanations</li>
+                                    <li>Troubleshooting</li>
+                                    <li>General support</li>
+                                </ul>
+                                <p style="margin-top: 1rem;">How can I assist you today?</p>
+                                <div class="message-time">Just now</div>
+                            </div>
+
+                            <!-- Quick questions suggestions -->
+                            <div class="quick-questions">
+                                <div class="quick-question" onclick="sendQuickQuestion('What is PayAdvanceHub?')">
+                                    What is PayAdvanceHub?
+                                </div>
+                                <div class="quick-question" onclick="sendQuickQuestion('How do I check my waitlist status?')">
+                                    Waitlist status
+                                </div>
+                                <div class="quick-question" onclick="sendQuickQuestion('When will you launch?')">
+                                    Launch date
+                                </div>
+                                <div class="quick-question" onclick="sendQuickQuestion('How do I reset my password?')">
+                                    Password reset
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="chat-input-container">
+                            <div class="chat-input-wrapper">
+                                <input type="text" 
+                                       class="chat-input" 
+                                       id="chatInput" 
+                                       placeholder="Type your message here..."
+                                       onkeypress="handleKeyPress(event)">
+                                <button class="chat-send-btn" onclick="sendMessage()">Send</button>
+                            </div>
+                            <p style="margin-top: 0.75rem; font-size: 0.875rem; color: var(--text-secondary);">
+                                Press Enter to send • Yara is an AI assistant and responses are generated automatically
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Information -->
+                <div class="contact-info">
+                    <div class="contact-info-card">
+                        <h3 style="margin-bottom: 2rem; color: var(--text-primary);">Other Ways to Contact Us</h3>
+                        
+                        <div class="contact-method">
+                            <div class="contact-icon">📧</div>
+                            <div>
+                                <h4>Email Support</h4>
+                                <p>support@support.payadvance.app</p>
+                                <p style="font-size: 0.875rem; margin-top: 0.25rem;">Typically responds within 2 hours</p>
+                            </div>
+                        </div>
+
+                        <div class="contact-method">
+                            <div class="contact-icon">📱</div>
+                            <div>
+                                <h4>Phone Support</h4>
+                                <p>+254 754 896 203</p>
+                                <p style="font-size: 0.875rem; margin-top: 0.25rem;">Monday - Friday, 8AM - 6PM EAT</p>
+                            </div>
+                        </div>
+
+                        <div class="contact-method">
+                            <div class="contact-icon">📍</div>
+                            <div>
+                                <h4>Office Address</h4>
+                                <p>Tom Mboya Street</p>
+                                <p>Nairobi, Nairobi Kenya</p>
+                                <p style="font-size: 0.875rem; margin-top: 0.25rem;">Visit by appointment only</p>
+                            </div>
+                        </div>
+
+                        <div class="contact-method">
+                            <div class="contact-icon">💬</div>
+                            <div>
+                                <h4>Live Chat</h4>
+                                <p>Available 24/7 with Yara</p>
+                                <p style="font-size: 0.875rem; margin-top: 0.25rem;">Human agents available 8AM-8PM EAT</p>
+                            </div>
+                        </div>
+
+                        <div class="working-hours">
+                            <h4>🕒 Working Hours</h4>
+                            <p><strong>Customer Support:</strong> 24/7 via Yara AI</p>
+                            <p><strong>Human Agents:</strong> Mon-Fri, 8AM-8PM EAT</p>
+                            <p><strong>Emergency:</strong> +254 754 896 203</p>
+                        </div>
+
+                        <div style="margin-top: 2rem; padding: 1rem; background: #f0fdf4; border-radius: var(--radius); border-left: 4px solid #10b981;">
+                            <h4 style="color: #065f46; margin-bottom: 0.5rem;">📋 Before Contacting Us</h4>
+                            <ul style="margin: 0; padding-left: 1.5rem; color: var(--text-secondary);">
+                                <li>Have your email or user ID ready</li>
+                                <li>Check our <a href="terms.html" style="color: var(--primary-color);">FAQ page</a></li>
+                                <li>Try Yara for instant answers</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Preview -->
+    <section class="features" style="background-color: var(--bg-gray-100);">
+        <div class="container">
+            <div style="text-align: center; max-width: 800px; margin: 0 auto;">
+                <h2>Frequently Asked Questions</h2>
+                <p style="margin-bottom: 2rem;">Quick answers to common questions</p>
+                
+                <div class="feature-grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+                    <div class="feature-card">
+                        <h3>When will PayAdvanceHub launch?</h3>
+                        <p>We're launching in 90 days! Join our waitlist to be among the first to access early wage payments.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h3>Is there a cost to join?</h3>
+                        <p>No! Joining the waitlist is completely free. There are no hidden fees or charges.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h3>How do I check my waitlist status?</h3>
+                        <p>Log in to your account and visit the dashboard to see your current position and status updates.</p>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 2rem;">
+                    <a href="signup.html" class="btn btn-primary">Join Waitlist for Early Access</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <div class="logo" style="margin-bottom: 1rem;">
+                        <img src="assets/Logo.png" alt="PayAdvanceHub Logo" class="logo-img">
+                        <span>PayAdvanceHub</span>
+                    </div>
+                    <p>Making financial wellness accessible to everyone.</p>
+                </div>
+                
+                <div class="footer-links">
+                    <h4>Company</h4>
+                    <a href="index.html">Home</a>
+                    <a href="index.html#features">Features</a>
+                    <a href="index.html#how-it-works">How It Works</a>
+                </div>
+                
+                <div class="footer-links">
+                    <h4>Support</h4>
+                    <a href="contact.html" class="active">Contact Us</a>
+                    <a href="terms.html">Terms & Conditions</a>
+                    <a href="privacy-policy.html">Privacy Policy</a>
+                </div>
+                
+                <div class="footer-links">
+                    <h4>Contact</h4>
+                    <p>Tom Mboya Street</p>
+                    <p>Nairobi, Nairobi Kenya</p>
+                    <p>support@support.payadvance.app</p>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                <p>&copy; 2025 PayAdvanceHub. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Yara Bot Script -->
+    <script>
+        // Knowledge base for Yara AI
+        const yaraKnowledge = {
+            greetings: ["hi", "hello", "hey", "good morning", "good afternoon", "good evening"],
+            farewells: ["bye", "goodbye", "see you", "thanks", "thank you"],
+            responses: {
+                greeting: "Hello! 👋 I'm Yara, your PayAdvanceHub assistant. How can I help you today?",
+                farewell: "You're welcome! 😊 If you have more questions, I'm here 24/7. Have a great day!",
+                
+                "what is payadvancehub": "PayAdvanceHub is a financial wellness platform that allows you to access your earned wages before payday. We help employees avoid payday loans and high-interest options by providing early access to money they've already earned.",
+                
+                "waitlist status": "To check your waitlist status: 1) Log in to your account 2) Go to your Dashboard 3) Check your position and estimated access date. Your position improves as we get closer to launch!",
+                
+                "launch date": "We're launching in approximately 90 days! 🎉 The exact date will be announced to waitlist members first. Make sure you're on the waitlist to get early access.",
+                
+                "password reset": "To reset your password: 1) Go to the login page 2) Click 'Forgot Password' 3) Enter your email 4) Check your inbox for reset instructions. If you need help, contact support@support.payadvance.app",
+                
+                "fees": "PayAdvanceHub is completely free to join! 🆓 There are no subscription fees, no interest charges, and no hidden costs. We're transparent about any transaction fees that may apply.",
+                
+                "security": "We use bank-level security including 256-bit encryption, multi-factor authentication, and regular security audits. Your financial data is protected with industry-leading security measures. 🔒",
+                
+                "how it works": "1) Join the waitlist 2) Connect your employment when we launch 3) Request an advance of your earned wages 4) Get funds in minutes 5) Repay automatically on payday. Simple and transparent!",
+                
+                "contact support": "You can contact human support at support@support.payadvance.app or call +254 700 123 456 (Mon-Fri, 8AM-6PM EAT). I'm also here 24/7 for instant help!",
+                
+                "mobile app": "Our mobile app will be available on iOS and Android when we launch. You'll be able to request advances, check your balance, and manage your account from anywhere. 📱",
+                
+                "default": "I'm still learning! 🤔 For now, I can help with: waitlist status, launch date, password reset, fees, security, and general questions. For specific account issues, please email support@support.payadvance.app"
+            }
+        };
+
+        // Chat functionality
+        function addMessage(text, isUser = false) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'message-user' : 'message-bot'}`;
+            
+            const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            
+            messageDiv.innerHTML = `
+                <p>${text}</p>
+                <div class="message-time">${time}</div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            // Auto-response for user messages
+            if (isUser) {
+                setTimeout(() => {
+                    const response = generateResponse(text.toLowerCase());
+                    addMessage(response);
+                }, 1000);
+            }
+        }
+
+        function generateResponse(userMessage) {
+            // Check for greetings
+            if (yaraKnowledge.greetings.some(greet => userMessage.includes(greet))) {
+                return yaraKnowledge.responses.greeting;
+            }
+            
+            // Check for farewells
+            if (yaraKnowledge.farewells.some(farewell => userMessage.includes(farewell))) {
+                return yaraKnowledge.responses.farewell;
+            }
+            
+            // Check for specific questions
+            for (const [keyword, response] of Object.entries(yaraKnowledge.responses)) {
+                if (userMessage.includes(keyword) && keyword !== 'greeting' && keyword !== 'farewell') {
+                    return response;
+                }
+            }
+            
+            // Default response
+            return yaraKnowledge.responses.default;
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (message) {
+                addMessage(message, true);
+                input.value = '';
+                input.focus();
+            }
+        }
+
+        function sendQuickQuestion(question) {
+            addMessage(question, true);
+            document.getElementById('chatInput').value = '';
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // Initialize chat with welcome message
+        document.addEventListener('DOMContentLoaded', function() {
+            // Focus on input
+            document.getElementById('chatInput').focus();
+            
+            // Add welcome tips after a delay
+            setTimeout(() => {
+                addMessage("💡 <strong>Quick Tip:</strong> You can click on the suggested questions above or type your own question.");
+            }, 2000);
+        });
+    </script>
+
+    <!-- Include existing scripts -->
+    <script src="js/supabase-client.js"></script>
+    <script src="js/toast.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

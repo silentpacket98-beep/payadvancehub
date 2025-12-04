@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Signup</title>
+    <style>
+        body { font-family: Arial; padding: 20px; max-width: 600px; margin: 0 auto; }
+        button { padding: 10px 20px; margin: 10px 0; }
+        #result { margin: 20px 0; padding: 15px; border-radius: 5px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .info { background: #d1ecf1; color: #0c5460; }
+    </style>
+</head>
+<body>
+    <h1>Test Setup for PayAdvanceHub</h1>
+    
+    <h3>1. Load Required Scripts</h3>
+    <button onclick="loadScripts()">Load Supabase Scripts</button>
+    <div id="scriptStatus"></div>
+    
+    <h3>2. Test Supabase Connection</h3>
+    <button onclick="testConnection()">Test Connection</button>
+    <div id="connectionStatus"></div>
+    
+    <h3>3. Check Existing User</h3>
+    <p>Email: <strong>paypilotglobal@gmail.com</strong></p>
+    <button onclick="checkExistingUser()">Check If User Exists</button>
+    <div id="userStatus"></div>
+    
+    <h3>4. Test Password Reset</h3>
+    <button onclick="testPasswordReset()">Send Test Reset Link</button>
+    <div id="resetStatus"></div>
+    
+    <script>
+    // Global variables
+    let supabaseClient = null;
+    
+    // Function to load Supabase scripts
+    async function loadScripts() {
+        const status = document.getElementById('scriptStatus');
+        status.innerHTML = '<p class="info">Loading scripts...</p>';
+        
+        try {
+            // Check if supabase is already loaded
+            if (window.supabase) {
+                console.log('Supabase already loaded');
+                status.innerHTML = '<p class="success">✅ Supabase JS already loaded</p>';
+            } else {
+                // Load Supabase from CDN
+                const script = document.createElement('script');
+                script.src = 'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js';
+                script.onload = function() {
+                    console.log('Supabase JS loaded');
+                    status.innerHTML = '<p class="success">✅ Supabase JS loaded successfully</p>';
+                    initSupabaseClient();
+                };
+                script.onerror = function() {
+                    status.innerHTML = '<p class="error">❌ Failed to load Supabase JS</p>';
+                };
+                document.head.appendChild(script);
+            }
+        } catch (error) {
+            status.innerHTML = `<p class="error">❌ Error: ${error.message}</p>`;
+        }
+    }
+    
+    // Initialize Supabase client
+    function initSupabaseClient() {
+        try {
+            // Your Supabase credentials
+            const supabaseUrl = 'https://krrklxqfgdomewqftgzi.supabase.co';
+            const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtycmtseHFmZ2RvbWV3cWZ0Z3ppIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQ4NDYzMDcsImV4cCI6MjA4MDQyMjMwN30.y_4CVGQRCmHBudYIgQ7JNp2Og6bSXM4xr3iAnJucYGo';
+            
+            // Create client
+            supabaseClient = window.supabase.createClient(supabaseUrl, supabaseKey, {
+                auth: {
+                    persistSession: true,
+                    autoRefreshToken: true
+                }
+            });
+            
+            // Make available globally
+            window.supabaseClient = supabaseClient;
+            console.log('Supabase client initialized');
+            
+            document.getElementById('scriptStatus').innerHTML += 
+                '<p class="success">✅ Supabase client initialized</p>';
+                
+        } catch (error) {
+            document.getElementById('scriptStatus').innerHTML += 
+                `<p class="error">❌ Failed to initialize client: ${error.message}</p>`;
+        }
+    }
+    
+    // Test connection
+    async function testConnection() {
+        const status = document.getElementById('connectionStatus');
+        
+        if (!supabaseClient) {
+            status.innerHTML = '<p class="error">❌ Supabase client not initialized. Click "Load Supabase Scripts" first.</p>';
+            return;
+        }
+        
+        status.innerHTML = '<p class="info">Testing connection...</p>';
+        
+        try {
+            // Get session to test connection
+            const { data, error } = await supabaseClient.auth.getSession();
+            
+            if (error) {
+                status.innerHTML = `<p class="error">❌ Connection error: ${error.message}</p>`;
+            } else {
+                status.innerHTML = '<p class="success">✅ Connected to Supabase!</p>' +
+                                  `<p>Session: ${data.session ? 'Active' : 'None'}</p>`;
+            }
+        } catch (error) {
+            status.innerHTML = `<p class="error">❌ Error: ${error.message}</p>`;
+        }
+    }
+    
+    // Check existing user
+    async function checkExistingUser() {
+        const status = document.getElementById('userStatus');
+        
+        if (!supabaseClient) {
+            status.innerHTML = '<p class="error">❌ Supabase client not initialized.</p>';
+            return;
+        }
+        
+        status.innerHTML = '<p class="info">Checking user...</p>';
+        
+        try {
+            const email = 'paypilotglobal@gmail.com';
+            
+            // Try to sign in (will fail if user doesn't exist or password wrong)
+            const { data, error } = await supabaseClient.auth.signInWithPassword({
+                email: email,
+                password: 'wrongpassword' // Intentionally wrong to check existence
+            });
+            
+            if (error) {
+                // Check error message
+                if (error.message.includes('Invalid login credentials')) {
+                    status.innerHTML = '<p class="success">✅ User EXISTS in Supabase!</p>' +
+                                      '<p>Got "Invalid login credentials" which means the user exists but password is wrong.</p>' +
+                                      '<p><strong>Good news:</strong> The user is confirmed and ready for password reset.</p>';
+                } else if (error.message.includes('Email not confirmed')) {
+                    status.innerHTML = '<p class="error">❌ User exists but email NOT confirmed</p>';
+                } else {
+                    status.innerHTML = `<p class="error">❌ Error: ${error.message}</p>`;
+                }
+            } else {
+                status.innerHTML = '<p class="error">❌ Unexpected: Login succeeded (should not happen with wrong password)</p>';
+            }
+            
+        } catch (error) {
+            status.innerHTML = `<p class="error">❌ Exception: ${error.message}</p>`;
+        }
+    }
+    
+    // Test password reset
+    async function testPasswordReset() {
+        const status = document.getElementById('resetStatus');
+        
+        if (!supabaseClient) {
+            status.innerHTML = '<p class="error">❌ Supabase client not initialized.</p>';
+            return;
+        }
+        
+        status.innerHTML = '<p class="info">Sending reset link...</p>';
+        
+        try {
+            const email = 'paypilotglobal@gmail.com';
+            const resetUrl = 'http://127.0.0.1:5500/reset-password.html';
+            
+            console.log('Attempting password reset for:', email);
+            console.log('Redirect URL:', resetUrl);
+            
+            const { error } = await supabaseClient.auth.resetPasswordForEmail(
+                email,
+                { redirectTo: resetUrl }
+            );
+            
+            if (error) {
+                console.error('Reset error details:', error);
+                status.innerHTML = `<p class="error">❌ Password reset failed: ${error.message}</p>`;
+                
+                // Check for specific errors
+                if (error.message.includes('rate limit')) {
+                    status.innerHTML += '<p>Too many attempts. Wait a few minutes.</p>';
+                } else if (error.message.includes('not found') || error.message.includes('invalid')) {
+                    status.innerHTML += '<p>User not found or email invalid in Supabase system.</p>';
+                }
+            } else {
+                status.innerHTML = '<p class="success">✅ Password reset email SENT successfully!</p>' +
+                                  '<p>Check your email inbox and spam folder.</p>' +
+                                  `<p>Reset URL used: ${resetUrl}</p>`;
+            }
+            
+        } catch (error) {
+            status.innerHTML = `<p class="error">❌ Exception: ${error.message}</p>`;
+            console.error('Exception:', error);
+        }
+    }
+    
+    // Auto-load scripts when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Page loaded, auto-loading scripts...');
+        loadScripts();
+    });
+    </script>
+</body>
+</html>

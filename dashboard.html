@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | PayAdvanceHub</title>
+    <link rel="icon" type="image/x-icon" href="assets/Logo.ico">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/toast.css">
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container navbar-container">
+            <a href="index.html" class="logo">
+                <img src="assets/Logo.png" alt="PayAdvanceHub Logo" class="logo-img">
+                <span>PayAdvanceHub</span>
+            </a>
+            
+            <button class="hamburger" aria-label="Toggle navigation">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">Home</a>
+                <div data-auth style="display: none;">
+                    <span style="color: var(--text-secondary); margin-right: 1rem;" data-user-email></span>
+                    <button onclick="logout()" class="btn btn-outline btn-small">Logout</button>
+                </div>
+                <div data-guest>
+                    <a href="login.html" class="btn btn-outline btn-small">Login</a>
+                    <a href="signup.html" class="btn btn-primary btn-small">Join Waitlist</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container dashboard-container">
+        <!-- Guest Section - Only shows when NOT logged in -->
+        <div data-guest>
+            <div class="form-container animate-fadeIn">
+                <div class="form-header">
+                    <h1>Access Your Dashboard</h1>
+                    <p>Please login to access your waitlist status and account information.</p>
+                </div>
+                
+                <div style="text-align: center; margin: 2rem 0;">
+                    <a href="login.html" class="btn btn-primary" style="margin-right: 1rem;">Login</a>
+                    <a href="signup.html" class="btn btn-secondary">Join Waitlist</a>
+                </div>
+                
+                <div style="text-align: center; margin-top: 2rem;">
+                    <p class="form-help">
+                        <a href="index.html">← Return to home page</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Auth Section - Only shows when logged in -->
+        <div data-auth style="display: none;">
+            <div class="user-welcome animate-fadeIn">
+                <h1>Welcome to Your Dashboard!</h1>
+                <p data-user-email></p>
+            </div>
+
+            <!-- Waitlist Status -->
+            <div class="waitlist-status animate-fadeIn" style="animation-delay: 0.1s;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h2>Your Waitlist Status</h2>
+                    <span class="status-badge status-waiting">Enrolled</span>
+                </div>
+                
+                <p>Congratulations! You have successfully joined the PayAdvanceHub waitlist.</p>
+                
+                <div class="progress-container" style="margin: 2rem 0;">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 100%"></div>
+                    </div>
+                    <p style="text-align: center; margin-top: 0.5rem; color: var(--success);">
+                        ✓ You're on the list!
+                    </p>
+                </div>
+                
+                <div style="background: var(--bg-gray-50); padding: 1.5rem; border-radius: var(--radius-md); margin-top: 1.5rem;">
+                    <h3 style="margin-bottom: 0.5rem;">What happens next?</h3>
+                    <ul style="margin-left: 1.5rem; color: var(--text-secondary);">
+                        <li>We'll notify you when we launch in your area</li>
+                        <li>You'll get early access before the general public</li>
+                        <li>Priority support during onboarding</li>
+                        <li>Exclusive updates via email</li>
+                    </ul>
+                </div>
+                
+                <div style="text-align: center; margin-top: 2rem;">
+                    <a href="index.html" class="btn btn-primary">Back to Homepage</a>
+                    <button onclick="logout()" class="btn btn-outline" style="margin-left: 1rem;">Logout</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <div class="logo" style="margin-bottom: 1rem;">
+                        <img src="assets/Logo.png" alt="PayAdvanceHub Logo" class="logo-img">
+                        <span>PayAdvanceHub</span>
+                    </div>
+                    <p>Making financial wellness accessible to everyone.</p>
+                </div>
+                
+                <div class="footer-links">
+                    <h4>Company</h4>
+                    <a href="index.html">Home</a>
+                    <a href="index.html#features">Features</a>
+                    <a href="index.html#how-it-works">How It Works</a>
+                </div>
+                
+                <div class="footer-links">
+                    <h4>Legal</h4>
+                    <a href="terms.html">Terms & Conditions</a>
+                    <a href="privacy-policy.html">Privacy Policy</a>
+                    <a href="cookie-policy.html">Cookie Policy</a>
+                </div>
+                
+                <div class="footer-links">
+                    <h4>Contact</h4>
+                    <p>Tom Mboya Street</p>
+                    <p>Nairobi, Nairobi Kenya</p>
+                    <p>support@support.payadvance.app</p>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                <p>&copy; 2025 PayAdvanceHub. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/config.js"></script>
+    <script src="js/supabase-client.js"></script>
+    <script src="js/toast.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

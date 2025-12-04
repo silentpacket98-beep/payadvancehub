@@ -1,0 +1,276 @@
+// PayAdvanceHub - Main Application Logic
+// Handles common functionality across all pages
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize components
+    initMobileMenu();
+    initPasswordToggles();
+    initPasswordStrength();
+    initFormValidations();
+    initNewsletterForm();
+    initCountdownTimer();
+    initToastSystem();
+    
+    console.log('Main application initialized');
+});
+
+// Mobile Menu Toggle
+function initMobileMenu() {
+    const hamburger = document.querySelector('.hamburger');
+    const navLinks = document.querySelector('.nav-links');
+    
+    if (hamburger && navLinks) {
+        hamburger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            hamburger.classList.toggle('active');
+            navLinks.classList.toggle('active');
+        });
+        
+        // Close menu when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!hamburger.contains(e.target) && !navLinks.contains(e.target)) {
+                hamburger.classList.remove('active');
+                navLinks.classList.remove('active');
+            }
+        });
+        
+        // Close menu when clicking a link
+        navLinks.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                hamburger.classList.remove('active');
+                navLinks.classList.remove('active');
+            });
+        });
+    }
+}
+
+// FIXED: Password Toggle Visibility
+function initPasswordToggles() {
+    document.querySelectorAll('.password-toggle').forEach(toggle => {
+        toggle.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            console.log('Toggle clicked'); // Debug log
+            
+            // Get the target input
+            const targetId = this.getAttribute('data-toggle');
+            let inputField;
+            
+            if (targetId) {
+                inputField = document.getElementById(targetId);
+            } else {
+                // Fallback: find input in same container
+                inputField = this.closest('.password-container')?.querySelector('input[type="password"], input[type="text"]');
+            }
+            
+            if (!inputField) {
+                console.error('Password input not found');
+                return;
+            }
+            
+            // Toggle password visibility
+            const isPassword = inputField.type === 'password';
+            inputField.type = isPassword ? 'text' : 'password';
+            
+            // Update icon
+            this.textContent = isPassword ? '👁️‍🗨️' : '👁️';
+            
+            console.log('Password visibility toggled to:', inputField.type);
+        });
+    });
+}
+
+// Password Strength Indicator
+function initPasswordStrength() {
+    const passwordInput = document.getElementById('password');
+    const confirmInput = document.getElementById('confirmPassword');
+    
+    if (passwordInput) {
+        passwordInput.addEventListener('input', function() {
+            updatePasswordStrength(this.value);
+            
+            // Check password match if confirm field exists
+            if (confirmInput && confirmInput.value) {
+                checkPasswordMatch(this.value, confirmInput.value);
+            }
+        });
+    }
+    
+    if (confirmInput && passwordInput) {
+        confirmInput.addEventListener('input', function() {
+            checkPasswordMatch(passwordInput.value, this.value);
+        });
+    }
+}
+
+function updatePasswordStrength(password) {
+    const strengthFill = document.querySelector('.strength-fill');
+    const strengthText = document.querySelector('.strength-text');
+    const characterMeter = document.querySelector('.character-meter');
+    
+    if (!strengthFill || !strengthText) return;
+    
+    let strength = 0;
+    let color = '#ef4444'; // red
+    let text = 'Weak';
+    
+    // Check password criteria
+    if (password.length >= 8) strength += 25;
+    if (/[A-Z]/.test(password)) strength += 25;
+    if (/[0-9]/.test(password)) strength += 25;
+    if (/[^A-Za-z0-9]/.test(password)) strength += 25;
+    
+    // Update strength bar
+    strengthFill.style.width = `${strength}%`;
+    
+    // Update color and text
+    if (strength >= 75) {
+        color = '#10b981'; // green
+        text = 'Strong';
+    } else if (strength >= 50) {
+        color = '#f59e0b'; // orange
+        text = 'Medium';
+    } else if (strength >= 25) {
+        color = '#f59e0b'; // orange
+        text = 'Fair';
+    }
+    
+    strengthFill.style.backgroundColor = color;
+    strengthText.textContent = `Password strength: ${text}`;
+    strengthText.style.color = color;
+    
+    // Update character meter
+    if (characterMeter) {
+        characterMeter.innerHTML = '';
+        for (let i = 0; i < password.length; i++) {
+            const segment = document.createElement('div');
+            segment.style.backgroundColor = color;
+            characterMeter.appendChild(segment);
+        }
+    }
+}
+
+function checkPasswordMatch(password, confirmPassword) {
+    const matchContainer = document.querySelector('.password-match');
+    const confirmInput = document.getElementById('confirmPassword');
+    
+    if (!matchContainer || !confirmInput) return;
+    
+    if (!confirmPassword) {
+        matchContainer.classList.remove('matched');
+        return;
+    }
+    
+    if (password === confirmPassword) {
+        matchContainer.classList.add('matched');
+        confirmInput.classList.remove('error');
+        confirmInput.classList.add('success');
+    } else {
+        matchContainer.classList.remove('matched');
+        confirmInput.classList.remove('success');
+        confirmInput.classList.add('error');
+    }
+}
+
+// Form Validations
+function initFormValidations() {
+    // Email validation
+    window.validateEmail = function(email) {
+        const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return re.test(email);
+    };
+    
+    // Phone validation (optional, basic)
+    window.validatePhone = function(phone) {
+        if (!phone) return true; // Optional
+        const re = /^[\+]?[1-9][\d]{0,15}$/;
+        return re.test(phone.replace(/[\s\-\(\)]/g, ''));
+    };
+}
+
+// Newsletter Form
+function initNewsletterForm() {
+    const newsletterForm = document.getElementById('newsletterForm');
+    
+    if (newsletterForm) {
+        newsletterForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const emailInput = document.getElementById('newsletterEmail');
+            const email = emailInput.value.trim();
+            
+            // Validate email
+            if (!validateEmail(email)) {
+                showToast('Please enter a valid email address', 'error');
+                return;
+            }
+            
+            try {
+                const { error } = await supabaseClient
+                    .from('newsletter_subscribers')
+                    .insert([
+                        {
+                            email: email,
+                            subscribed_at: new Date().toISOString()
+                        }
+                    ]);
+                
+                if (error) {
+                    if (error.code === '23505') {
+                        showToast('You are already subscribed!', 'info');
+                    } else {
+                        throw error;
+                    }
+                } else {
+                    showToast('Successfully subscribed to newsletter!', 'success');
+                    newsletterForm.reset();
+                }
+            } catch (error) {
+                console.error('Newsletter error:', error);
+                showToast('Subscription failed. Please try again.', 'error');
+            }
+        });
+    }
+}
+
+// Countdown Timer
+function initCountdownTimer() {
+    const countdownElement = document.getElementById('launchCountdown');
+    
+    if (countdownElement) {
+        // Set launch date (90 days from now)
+        const launchDate = new Date();
+        launchDate.setDate(launchDate.getDate() + 90);
+        
+        function updateCountdown() {
+            const now = new Date();
+            const timeDiff = launchDate - now;
+            
+            if (timeDiff <= 0) {
+                countdownElement.textContent = 'Launching soon!';
+                return;
+            }
+            
+            const days = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((timeDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            
+            countdownElement.textContent = `${days} days, ${hours} hours`;
+        }
+        
+        updateCountdown();
+        setInterval(updateCountdown, 3600000); // Update every hour
+    }
+}
+
+// Toast System
+function initToastSystem() {
+    // Initialize toast if not already done
+    if (typeof window.showToast !== 'function') {
+        // Fallback toast function
+        window.showToast = function(message, type = 'info') {
+            console.log(`[${type.toUpperCase()}] ${message}`);
+            alert(`${type.toUpperCase()}: ${message}`);
+        };
+    }
+}

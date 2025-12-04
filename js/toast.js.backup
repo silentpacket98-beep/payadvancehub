@@ -1,0 +1,120 @@
+// PayAdvanceHub - Toast Notification System
+// Custom toast notifications for user feedback
+
+class ToastSystem {
+    constructor() {
+        this.container = null;
+        this.toasts = new Map();
+        this.init();
+    }
+
+    init() {
+        // Create toast container if it doesn't exist
+        if (!document.querySelector('.toast-container')) {
+            this.container = document.createElement('div');
+            this.container.className = 'toast-container';
+            document.body.appendChild(this.container);
+        } else {
+            this.container = document.querySelector('.toast-container');
+        }
+        
+        // Make showToast globally available
+        window.showToast = this.show.bind(this);
+    }
+
+    show(message, type = 'info', duration = 5000) {
+        const toastId = Date.now() + Math.random();
+        
+        // Create toast element
+        const toast = document.createElement('div');
+        toast.className = `toast toast-${type}`;
+        toast.dataset.id = toastId;
+        
+        // Create icon based on type
+        const iconMap = {
+            success: '✓',
+            error: '✗',
+            warning: '⚠',
+            info: 'ℹ'
+        };
+        
+        const icon = iconMap[type] || 'ℹ';
+        
+        toast.innerHTML = `
+            <div class="toast-icon">${icon}</div>
+            <div class="toast-content">
+                <div class="toast-title">${this.getTitle(type)}</div>
+                <div class="toast-message">${message}</div>
+            </div>
+            <button class="toast-close" aria-label="Close">×</button>
+            <div class="toast-progress"></div>
+        `;
+        
+        // Add to container
+        this.container.appendChild(toast);
+        
+        // Store reference
+        this.toasts.set(toastId, {
+            element: toast,
+            timeout: null
+        });
+        
+        // Setup close button
+        const closeBtn = toast.querySelector('.toast-close');
+        closeBtn.addEventListener('click', () => this.remove(toastId));
+        
+        // Auto-remove after duration
+        const timeout = setTimeout(() => this.remove(toastId), duration);
+        this.toasts.get(toastId).timeout = timeout;
+        
+        // Start progress bar animation
+        const progressBar = toast.querySelector('.toast-progress');
+        if (progressBar) {
+            progressBar.style.animationDuration = `${duration}ms`;
+        }
+        
+        return toastId;
+    }
+
+    remove(toastId) {
+        const toastData = this.toasts.get(toastId);
+        if (!toastData) return;
+        
+        const { element, timeout } = toastData;
+        
+        // Clear timeout
+        if (timeout) clearTimeout(timeout);
+        
+        // Add exiting animation
+        element.classList.add('exiting');
+        
+        // Remove from DOM after animation
+        setTimeout(() => {
+            if (element.parentNode) {
+                element.parentNode.removeChild(element);
+            }
+            this.toasts.delete(toastId);
+        }, 300);
+    }
+
+    getTitle(type) {
+        const titles = {
+            success: 'Success',
+            error: 'Error',
+            warning: 'Warning',
+            info: 'Info'
+        };
+        return titles[type] || 'Notification';
+    }
+
+    clearAll() {
+        this.toasts.forEach((_, id) => this.remove(id));
+    }
+}
+
+// Initialize toast system
+let toastSystem = null;
+
+document.addEventListener('DOMContentLoaded', () => {
+    toastSystem = new ToastSystem();
+});

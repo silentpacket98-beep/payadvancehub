@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | PayAdvanceHub</title>
+    <link rel="icon" type="image/x-icon" href="assets/Logo.ico">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/toast.css">
+    <script src="js/config.js"></script>
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container navbar-container">
+            <a href="index.html" class="logo">
+                <img src="assets/Logo.png" alt="PayAdvanceHub Logo" class="logo-img">
+                <span>PayAdvanceHub</span>
+            </a>
+            <a href="index.html" class="btn btn-outline btn-small">Back to Home</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="form-container animate-fadeIn">
+            <div class="form-header">
+                <h1>Welcome Back</h1>
+                <p>Login to access your account and check your waitlist status.</p>
+            </div>
+
+            <form id="loginForm" class="auth-form">
+                <div class="form-group">
+                    <label for="email" class="form-label">Email Address</label>
+                    <input type="email" id="email" name="email" class="form-control" placeholder="you@example.com" required>
+                    <div class="form-error" style="display: none;"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password" class="form-label">Password</label>
+                    <div class="password-container">
+                        <input type="password" id="password" name="password" class="form-control" placeholder="Enter your password" required>
+                        <button type="button" class="password-toggle" data-toggle="password">
+                            👁️
+                        </button>
+                    </div>
+                    <div class="form-error" style="display: none;"></div>
+                </div>
+
+                <div class="form-group" style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <input type="checkbox" id="remember" name="remember">
+                        <label for="remember" style="font-size: var(--font-size-sm);">Remember me</label>
+                    </div>
+                    <a href="forgot-password.html" class="form-help">Forgot password?</a>
+                </div>
+
+                <div class="form-group">
+                    <div style="display: flex; align-items: flex-start; gap: var(--spacing-sm);">
+                        <input type="checkbox" id="terms" name="terms" required>
+                        <label for="terms" style="font-size: var(--font-size-sm); line-height: 1.4;">
+                            I agree to the <a href="terms.html" target="_blank">Terms & Conditions</a> 
+                            and <a href="privacy-policy.html" target="_blank">Privacy Policy</a>
+                        </label>
+                    </div>
+                    <div class="form-error" style="display: none;"></div>
+                </div>
+
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary btn-full">Login to Account</button>
+                </div>
+            </form>
+
+            <div style="text-align: center; margin-top: var(--spacing-lg);">
+                <p class="form-help">Don't have an account? <a href="signup.html">Join the waitlist</a></p>
+                <p class="form-help" style="margin-top: var(--spacing-sm);">
+                    <a href="index.html">← Return to home page</a>
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer" style="margin-top: 3rem;">
+        <div class="container">
+            <div class="copyright">
+                <p>&copy; 2024 PayAdvanceHub. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/supabase-client.js"></script>
+    <script src="js/toast.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize toast
+            if (typeof initToast === 'function') initToast();
+
+            // Check if user is already logged in
+            async function checkAuth() {
+                try {
+                    const supabase = window.supabaseClient;
+                    const hasSession = await supabase.hasSession();
+                    if (hasSession) {
+                        window.location.href = 'dashboard.html';
+                    }
+                } catch (error) {
+                    console.error('Auth check error:', error);
+                }
+            }
+
+            checkAuth();
+        });
+    </script>
+</body>
+</html>

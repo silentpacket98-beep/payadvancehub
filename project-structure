@@ -1,0 +1,24 @@
+payadvancehub/
+├── index.html
+├── login.html
+├── signup.html
+├── forgot-password.html
+├── reset-password.html
+├── dashboard.html
+├── terms.html
+├── privacy-policy.html
+├── cookie-policy.html
+├── contact.html
+├── css/
+│   ├── styles.css
+│   └── toast.css
+├── js/
+│   ├── config.js          # NEW - Contains Supabase config
+│   ├── supabase-client.js # Modified to use config.js
+│   ├── auth.js           # Authentication logic
+│   ├── main.js          # Main app logic
+│   ├── toast.js         # Toast system
+│   └── load-scripts.js  # Script loader (if exists)
+└── assets/
+    ├── Logo.png
+    └── Logo.ico

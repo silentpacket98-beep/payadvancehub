@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PayAdvanceHub | Access Your Earned Wages Early</title>
+    <link rel="icon" type="image/x-icon" href="assets/Logo.ico">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/toast.css">
+    <script src="js/config.js"></script>
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <style>
+        /* Mobile button spacing fix */
+        @media (max-width: 768px) {
+            .hero-actions {
+                display: flex;
+                flex-direction: column;
+                gap: 1rem;
+                align-items: center;
+            }
+            
+            .hero-actions .btn {
+                width: 100%;
+                max-width: 300px;
+                margin-right: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container navbar-container">
+            <a href="index.html" class="logo">
+                <img src="assets/Logo.png" alt="PayAdvanceHub Logo" class="logo-img">
+                <span>PayAdvanceHub</span>
+            </a>
+            
+            <button class="hamburger" aria-label="Toggle navigation">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            
+            <div class="nav-links">
+                <a href="index.html" class="nav-link active">Home</a>
+                <a href="#features" class="nav-link">Features</a>
+                <a href="#how-it-works" class="nav-link">How It Works</a>
+                <a href="terms.html" class="nav-link">Terms</a>
+                <div data-auth style="display: none;">
+                    <a href="dashboard.html" class="btn btn-primary btn-small">Dashboard</a>
+                </div>
+                <div data-guest>
+                    <a href="login.html" class="btn btn-outline btn-small">Login</a>
+                    <a href="signup.html" class="btn btn-primary btn-small">Join Waitlist</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content animate-fadeIn">
+                <h1>Access Your Earned Wages, When You Need Them</h1>
+                <p>Get paid early without waiting for payday. Join thousands who are taking control of their finances with PayAdvanceHub.</p>
+                <div class="hero-actions">
+                    <a href="signup.html" class="btn btn-success btn-large" style="margin-right: 1rem;">
+                        Join Waitlist - It's Free!
+                    </a>
+                    <a href="#how-it-works" class="btn btn-secondary btn-large">
+                        Learn More
+                    </a>
+                </div>
+                <p class="form-help" style="margin-top: 2rem; color: rgba(255,255,255,0.8);">
+                    Launching in: <span id="launchCountdown" class="animate-pulse">90 days</span>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features">
+        <div class="container">
+            <div class="section-header" style="text-align: center; margin-bottom: 3rem;">
+                <h2>Why Choose PayAdvanceHub?</h2>
+                <p style="max-width: 600px; margin: 0 auto;">We're revolutionizing the way employees access their earned wages</p>
+            </div>
+            
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🚀</div>
+                    <h3>Instant Access</h3>
+                    <p>Get your earned wages in minutes, not weeks. No more waiting for payday.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">💳</div>
+                    <h3>No Hidden Fees</h3>
+                    <p>Transparent pricing with no interest, no late fees, and no credit checks.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">🔒</div>
+                    <h3>Bank-Level Security</h3>
+                    <p>Your financial data is protected with industry-leading encryption.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">📱</div>
+                    <h3>Mobile Friendly</h3>
+                    <p>Access your funds anytime, anywhere with our mobile-optimized platform.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">💰</div>
+                    <h3>Financial Wellness</h3>
+                    <p>Tools and resources to help you build better financial habits.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">🏆</div>
+                    <h3>Trusted Partner</h3>
+                    <p>Join thousands of satisfied users who trust us with their financial needs.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="features" style="background-color: var(--bg-gray-100);">
+        <div class="container">
+            <div class="section-header" style="text-align: center; margin-bottom: 3rem;">
+                <h2>How It Works</h2>
+                <p style="max-width: 600px; margin: 0 auto;">Getting your earned wages early has never been easier</p>
+            </div>
+            
+            <div style="max-width: 800px; margin: 0 auto;">
+                <div class="feature-card" style="text-align: left;">
+                    <h3>1. Join the Waitlist</h3>
+                    <p>Sign up for early access to be among the first to experience PayAdvanceHub.</p>
+                    
+                    <h3>2. Connect Your Employment</h3>
+                    <p>Securely connect your employment information (coming soon).</p>
+                    
+                    <h3>3. Request an Advance</h3>
+                    <p>Choose how much of your earned wages you need, up to your available balance.</p>
+                    
+                    <h3>4. Get Paid Instantly</h3>
+                    <p>Receive funds directly to your bank account in minutes.</p>
+                    
+                    <h3>5. Repay Automatically</h3>
+                    <p>The advance is automatically repaid on your next payday.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Waitlist CTA -->
+    <section class="newsletter">
+        <div class="container">
+            <div style="text-align: center; max-width: 600px; margin: 0 auto;">
+                <h2>Be First in Line</h2>
+                <p style="margin-bottom: 2rem;">Join our waitlist today and get early access, exclusive updates, and priority support when we launch.</p>
+                
+                <!-- The specified section has been removed here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Newsletter -->
+    <section class="features">
+        <div class="container">
+            <div style="text-align: center; max-width: 600px; margin: 0 auto;">
+                <h3>Stay Updated</h3>
+                <p style="margin-bottom: 1.5rem;">Get the latest news, financial tips, and launch updates delivered to your inbox.</p>
+                
+                <form id="newsletterForm" class="newsletter-form">
+                    <input type="email" id="newsletterEmail" class="form-control" placeholder="Enter your email" required>
+                    <button type="submit" class="btn btn-primary">Subscribe</button>
+                </form>
+                <p class="form-help">No spam, unsubscribe anytime.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <div class="logo" style="margin-bottom: 1rem;">
+                        <img src="assets/Logo.png" alt="PayAdvanceHub Logo" class="logo-img">
+                        <span>PayAdvanceHub</span>
+                    </div>
+                    <p>Making financial wellness accessible to everyone.</p>
+                </div>
+                
+                <div class="footer-links">
+                    <h4>Company</h4>
+                    <a href="index.html">Home</a>
+                    <a href="#features">Features</a>
+                    <a href="#how-it-works">How It Works</a>
+                </div>
+                
+                <div class="footer-links">
+                    <h4>Legal</h4>
+                    <a href="terms.html">Terms & Conditions</a>
+                    <a href="privacy-policy.html">Privacy Policy</a>
+                    <a href="cookie-policy.html">Cookie Policy</a>
+                </div>
+                
+                <div class="footer-links">
+                    <h4>Contact</h4>
+                    <p>Tom Mboya Street</p>
+                    <p>Nairobi, Nairobi Kenya</p>
+                    <p>support@support.payadvance.app</p>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                <p>&copy; 2025 PayAdvanceHub. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/supabase-client.js"></script>
+    <script src="js/toast.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

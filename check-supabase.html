@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Supabase Config Check</title>
+</head>
+<body>
+    <h1>Supabase Configuration Check</h1>
+    
+    <div id="results"></div>
+    
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <script>
+    async function checkSupabase() {
+        const results = document.getElementById('results');
+        results.innerHTML = '<h3>Checking...</h3>';
+        
+        // Test credentials
+        const supabaseUrl = 'https://krrklxqfgdomewqftgzi.supabase.co';
+        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtycmtseHFmZ2RvbWV3cWZ0Z3ppIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQ4NDYzMDcsImV4cCI6MjA4MDQyMjMwN30.y_4CVGQRCmHBudYIgQ7JNp2Og6bSXM4xr3iAnJucYGo';
+        
+        try {
+            // 1. Create client
+            const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+            results.innerHTML += '<p>✅ Supabase client created</p>';
+            
+            // 2. Test connection
+            const { data, error } = await supabase.auth.getSession();
+            if (error) {
+                results.innerHTML += `<p>❌ Session error: ${error.message}</p>`;
+            } else {
+                results.innerHTML += '<p>✅ Connection successful</p>';
+            }
+            
+            // 3. Test password reset
+            const testEmail = 'paypilotglobal@gmail.com';
+            const resetUrl = 'http://127.0.0.1:5500/reset-password.html';
+            
+            results.innerHTML += `<p>Testing password reset for: ${testEmail}</p>`;
+            results.innerHTML += `<p>Using redirect URL: ${resetUrl}</p>`;
+            
+            const { error: resetError } = await supabase.auth.resetPasswordForEmail(
+                testEmail,
+                { redirectTo: resetUrl }
+            );
+            
+            if (resetError) {
+                results.innerHTML += `<p>❌ Password reset error: ${resetError.message}</p>`;
+                
+                // Check error type
+                if (resetError.message.includes('Invalid')) {
+                    results.innerHTML += '<p>This usually means:</p>' +
+                                        '<ul>' +
+                                        '<li>Email confirmation is required but user not confirmed</li>' +
+                                        '<li>User not found (but we know user exists)</li>' +
+                                        '<li>Supabase email provider not properly configured</li>' +
+                                        '</ul>';
+                }
+            } else {
+                results.innerHTML += '<p>✅ Password reset email sent!</p>';
+            }
+            
+        } catch (error) {
+            results.innerHTML += `<p>❌ Exception: ${error.message}</p>`;
+        }
+    }
+    
+    checkSupabase();
+    </script>
+</body>
+</html>
+
